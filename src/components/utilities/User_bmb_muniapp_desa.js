@@ -1,0 +1,20 @@
+export const User_BMB_MUNIAPP_DESA = [
+    {
+        id:1,
+        user:'paz2024',
+        password:'Censys24*',
+        smscode:'444444',
+    },
+    {
+        id:2,
+        user:'paz2003',
+        password:'Censys24*',
+        smscode:'444444',
+    },
+    {
+        id:3,
+        user:'paz2005',
+        password:'Censys24*',
+        smscode:'444444',
+    },
+]
