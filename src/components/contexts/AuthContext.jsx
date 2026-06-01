@@ -1,4 +1,4 @@
-import React, { createContext, useReducer } from "react";
+import { createContext, useReducer } from "react";
 import apiClient from "../../services/axiosInstance";
 
 // Estado inicial
@@ -50,7 +50,7 @@ const authReducer = (state, action) => {
 const AuthContext = createContext();
 
 // Proveedor de contexto
-export const AuthProvider = ({ children }) => {
+export const AuthProvider = ({ children }) => { // eslint-disable-line react/prop-types
   const [state, dispatch] = useReducer(authReducer, initialState);
 
   const obtenerToken = async () => {

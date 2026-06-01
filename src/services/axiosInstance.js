@@ -1,5 +1,4 @@
 import axios from 'axios';
-import CryptoJS from 'crypto-js'; // eslint-disable-line no-unused-vars
 
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -18,23 +17,23 @@ apiClient.interceptors.response.use(
   (error) => {
     const { response } = error;
     if (!response) {
-      console.log('Hubo un error! Intente nuevamente');
+      console.error('Hubo un error! Intente nuevamente');
       return Promise.reject(error);
     }
     const { status, data } = response;
     if (status === 401) {
-      console.log('No autorizado');
+      console.error('No autorizado');
     } else if (status === 404) {
-      console.log('No encontrado');
+      console.error('No encontrado');
     } else if (status === 500) {
-      console.log('Error en el servidor');
+      console.error('Error en el servidor');
     }
     if (!data) {
-      console.log('Hubo un error! Intente nuevamente');
+      console.error('Hubo un error! Intente nuevamente');
     } else if (data.messageDetail) {
-      console.log(data.messageDetail);
+      console.error(data.messageDetail);
     } else if (data.message) {
-      console.log(data.message);
+      console.error(data.message);
     }
     return Promise.reject(error);
   }

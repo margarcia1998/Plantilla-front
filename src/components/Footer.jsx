@@ -1,5 +1,3 @@
-import React from 'react';
-
 const Footer = () => {
   return (
     <footer className="w-full py-6 mt-10 border-t border-default-200">

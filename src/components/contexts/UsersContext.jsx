@@ -2,11 +2,11 @@
 // Ejemplo: '/api/[ENTIDAD]/Recuperar' → '/api/Clientes/Recuperar'
 // Adaptar las firmas de funciones y el estado inicial según las necesidades del proyecto.
 
-import React, { useReducer, createContext } from 'react';
+import { useReducer, createContext } from 'react';
 import apiClient from '../../services/axiosInstance';
 import qs from 'qs';
 
-export const UsersContext = createContext();
+export const UsersContext = createContext(); // eslint-disable-line react-refresh/only-export-components
 
 const initialState = {
   loading: false,
@@ -50,7 +50,7 @@ const usersReducer = (state, action) => {
   }
 };
 
-export const UsersProvider = ({ children }) => {
+export const UsersProvider = ({ children }) => { // eslint-disable-line react/prop-types
   const [state, dispatch] = useReducer(usersReducer, initialState);
 
   // TODO: Reemplazar '[ENTIDAD]' por el recurso real del proyecto

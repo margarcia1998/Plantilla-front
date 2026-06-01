@@ -1,6 +1,32 @@
+# ============================================================
+# .gitlab-ci.yml — Plantilla base CI/CD
+# ============================================================
+# ANTES DE USAR:
+#   1. Reemplazar 'CAMBIAR-POR-TU-RUNNER-TAG' por el tag del
+#      runner de tu proyecto en GitLab CI/CD Settings > Runners.
+#   2. Configurar las siguientes variables en
+#      GitLab > Settings > CI/CD > Variables:
+#
+#   Variables requeridas:
+#     DEPLOY_USER          — Usuario para clonar el repo (tag stage)
+#     DEPLOY_TOKEN         — Token de acceso GitLab (tag stage)
+#     VITE_API_BASE_URL    — URL base de la API del proyecto
+#     VITE_API_CLIENT_ID   — Client ID OAuth2
+#     VITE_API_CLIENT_SECRET — Client Secret OAuth2 (marcar como "Masked")
+#     CI_REGISTRY_USER     — Usuario del registry Docker
+#     CI_REGISTRY_PASSWORD — Password del registry Docker (marcar como "Masked")
+#     REGISTRY_HOST        — Host y puerto del registry. Ej: mi-registry.empresa.com:5050
+#     REGISTRY_PROJECT_PATH — Path de imagen. Ej: frontend/web/mi-proyecto
+#     SSH_USER             — Usuario SSH del servidor de deploy
+#     SSH_PASSWORD         — Password SSH (marcar como "Masked")
+#     SSH_HOST             — Host del servidor de deploy
+#     SSH_PORT             — Puerto SSH (usualmente 22)
+# ============================================================
+
 variables:
   GIT_DEPTH: "1"
   GIT_FETCH_WITH_CLI: "true"
+
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
@@ -12,10 +38,11 @@ stages:
   - build_image
   - deploy
 
+# ── Stage: tag ────────────────────────────────────────────────────────────────
 create_tag:
   stage: tag
   image: alpine:latest
-  tags: ['banca-individuos', 'docker']
+  tags: ['CAMBIAR-POR-TU-RUNNER-TAG', 'docker']
   cache: []
   script:
     - set -euxo pipefail
@@ -27,11 +54,11 @@ create_tag:
     - git fetch --all --tags
   only: [main]
 
+# ── Stage: build_front ────────────────────────────────────────────────────────
 build_front:
   stage: build_front
- # image: node:20
-  image: node:18
-  tags: ['banca-individuos', 'docker']
+  image: node:20
+  tags: ['CAMBIAR-POR-TU-RUNNER-TAG', 'docker']
   rules:
     - if: '$CI_COMMIT_REF_NAME == "testing"'
     - if: '$CI_COMMIT_REF_NAME == "develop"'
@@ -42,7 +69,7 @@ build_front:
 
   before_script:
     - set -euxo pipefail
-    - echo "Variables de entorno:"
+    - echo "=== Variables de entorno ==="
     - echo "VITE_API_BASE_URL=$VITE_API_BASE_URL"
     - echo "VITE_API_CLIENT_ID=$VITE_API_CLIENT_ID"
     - echo "VITE_API_CLIENT_SECRET=[OCULTO]"
@@ -56,15 +83,15 @@ build_front:
     paths:
       - dist/
 
-
+# ── Stage: build_image ────────────────────────────────────────────────────────
 build_image:
   stage: build_image
   image: docker:25
   services:
     - name: docker:25-dind
       command:
-        - '--insecure-registry=172.16.57.190:5050'
-  tags: ['banca-individuos', 'docker']
+        - '--insecure-registry=$REGISTRY_HOST'
+  tags: ['CAMBIAR-POR-TU-RUNNER-TAG', 'docker']
   variables:
     DOCKER_TLS_CERTDIR: ''
   dependencies:
@@ -75,23 +102,24 @@ build_image:
     - when: never
   script:
     - docker info
-    - echo "$CI_REGISTRY_PASSWORD" | docker login http://172.16.57.190:5050 -u "$CI_REGISTRY_USER" --password-stdin
-    - docker build -t 172.16.57.190:5050/frontend/web/landing:$CI_COMMIT_SHORT_SHA .
-    - docker push 172.16.57.190:5050/frontend/web/landing:$CI_COMMIT_SHORT_SHA
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "http://$REGISTRY_HOST" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker build -t "$REGISTRY_HOST/$REGISTRY_PROJECT_PATH:$CI_COMMIT_SHORT_SHA" .
+    - docker push "$REGISTRY_HOST/$REGISTRY_PROJECT_PATH:$CI_COMMIT_SHORT_SHA"
 
+# ── Stage: deploy ─────────────────────────────────────────────────────────────
 deploy:
   stage: deploy
   image: alpine:latest
-  tags: ['banca-individuos', 'docker']
+  tags: ['CAMBIAR-POR-TU-RUNNER-TAG', 'docker']
   dependencies:
     - build_image
   rules:
     - if: '$CI_COMMIT_REF_NAME == "testing"'
       variables:
-        DEPLOY_PATH: '/home/ciuser/landing-testing'
+        DEPLOY_PATH: '/home/ciuser/proyecto-testing'
     - if: '$CI_COMMIT_REF_NAME == "develop"'
       variables:
-        DEPLOY_PATH: '/home/ciuser/landing-desarrollo'
+        DEPLOY_PATH: '/home/ciuser/proyecto-desarrollo'
     - when: never
   before_script:
     - apk add --no-cache sshpass openssh-client docker-cli
@@ -102,7 +130,7 @@ deploy:
       sshpass -p "$SSH_PASSWORD" ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST"
       "
       cd $DEPLOY_PATH &&
-      echo \"$CI_REGISTRY_PASSWORD\" | docker login http://172.16.57.190:5050 -u \"$CI_REGISTRY_USER\" --password-stdin &&
+      echo \"$CI_REGISTRY_PASSWORD\" | docker login \"http://$REGISTRY_HOST\" -u \"$CI_REGISTRY_USER\" --password-stdin &&
       IMAGE_TAG=$CI_COMMIT_SHORT_SHA docker compose pull &&
       IMAGE_TAG=$CI_COMMIT_SHORT_SHA docker compose down &&
       IMAGE_TAG=$CI_COMMIT_SHORT_SHA docker compose up -d --force-recreate
