@@ -66,7 +66,6 @@ export const AuthProvider = ({ children }) => {
 
       if (response && response.data) {
         const accessToken = response.data.access_token;
-        console.log("access token: ", accessToken)
         localStorage.setItem("accessToken", accessToken)
 
         dispatch({
@@ -82,7 +81,7 @@ export const AuthProvider = ({ children }) => {
         return false;
       }
     } catch (err) {
-      console.log(err);
+      console.error(err);
       dispatch({ type: "TOKEN_FAILURE" });
       return false;
     }
@@ -120,7 +119,7 @@ export const AuthProvider = ({ children }) => {
         return false;
       }
     } catch (err) {
-      console.log(err);
+      console.error(err);
       dispatch({ type: "LOGIN_FAILURE" });
       return false;
     }

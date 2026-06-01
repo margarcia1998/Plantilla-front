@@ -1,33 +1,28 @@
 import {
-  Navbar, NavbarBrand, NavbarContent, NavbarMenuItem, Link, NavbarMenuToggle, NavbarMenu, NavbarItem
+  Navbar,
+  NavbarBrand,
+  NavbarContent,
+  NavbarMenuItem,
+  Link,
+  NavbarMenuToggle,
+  NavbarMenu,
+  NavbarItem,
 } from "@nextui-org/react";
-import { CensysLogo } from "./Logo";
-import { dataHeader } from "./DataHeader";
-import { useState, useContext } from "react";
-import AuthContext from '../components/contexts/AuthContext'; 
-import { useNavigate } from 'react-router-dom'; 
+import { useState } from "react";
+import { useNavigate } from 'react-router-dom';
+
+// TODO: Reemplazar este array con los ítems de navegación del proyecto
+const menuItems = [
+  { id: 1, name: 'Inicio', idLink: '/' },
+];
 
 const NavbarHeader = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { state, logout } = useContext(AuthContext); 
   const navigate = useNavigate();
-  const menuItems = [
-    ...dataHeader,
-    ...(state.authorized ? [
-      { id: 5, name: 'Administrar usuarios', idLink: '/investigacionydesarrollo/users-crud' },
-      { id: 6, name: 'Salir', idLink: '/logout' }
-    ] : []),
-  ];
+
   const handleClick = (idLink) => {
-    if (idLink === '/investigacionydesarrollo/users-crud' && state.authorized) {
-      navigate(idLink); 
-    } else if( idLink === '/logout') {
-      logout()
-      navigate('/investigacionydesarrollo')
-    } else {
-      navigate(idLink); 
-    }
-  }
+    navigate(idLink);
+  };
 
   return (
     <Navbar className="fixed top-0" onMenuOpenChange={setIsMenuOpen}>
@@ -37,8 +32,16 @@ const NavbarHeader = () => {
           className="sm:hidden"
         />
         <NavbarBrand>
-          <CensysLogo />
-          <p className="font-bold text-lg text-inherit ps-2">I + D</p>
+          {/* TODO: Reemplazar con el logo del proyecto */}
+          <img
+            src="/assets/placeholder-logo.svg"
+            alt="Logo"
+            className="h-8 w-auto"
+          />
+          <p className="font-bold text-lg text-inherit ps-2">
+            {/* TODO: Reemplazar con el nombre del proyecto */}
+            Mi Proyecto
+          </p>
         </NavbarBrand>
       </NavbarContent>
 
@@ -47,23 +50,22 @@ const NavbarHeader = () => {
           <NavbarItem key={`${id}-${name}`} className="px-4">
             <Link
               underline="hover"
-              key={id}
               color="foreground"
-              onClick={() => handleClick(idLink)} 
+              onClick={() => handleClick(idLink)}
             >
               {name}
             </Link>
           </NavbarItem>
         ))}
       </NavbarContent>
+
       <NavbarMenu>
         {menuItems.map(({ id, name, idLink }) => (
           <NavbarMenuItem key={`${id}-${name}`} className="px-4">
             <Link
               underline="hover"
-              key={id}
               color="foreground"
-              onClick={() => handleClick(idLink)} 
+              onClick={() => handleClick(idLink)}
             >
               {name}
             </Link>

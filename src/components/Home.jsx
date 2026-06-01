@@ -1,79 +1,22 @@
-import { useContext, useState, useEffect, useRef } from "react";
-import ServicesSection from "./ServicesSection";
-import UrlBMBSection from "./UrlBMBSection";
-import UrlSection from "./UrlSection";
-import UserBMBSection from "./UserBMBSection";
-import UserSection from "./UserSection";
-import HelpersSection from "./HelpersSection";
-import BannerSection from "./BannerSection";
-import UsersContext from "./contexts/UsersContext";
-import AuthContext from "./contexts/AuthContext";
-import UrlMobileSection from "./UrlMobileSection";
+import React from 'react';
 
 const Home = () => {
-    const [mostrarUrlSection, setMostrarrUrlSection] = useState(false);
-    const [mostrarUserSection, setMostrarrUserSection] = useState(false);
-    const [mostrarUrlBMBSection, setMostrarUrlBMBSection] = useState(false);
-    const [mostrarUserBMBSection, setMostrarUserBMBSection] = useState(false);
-    const [mostrarHelpersSection, setMostrarHelpersSection] = useState(false);
-    const [mostrarMobileTabletSection, setMostrarMobileTabletSection] =
-        useState(false);
-    const { state, obtenerToken } = useContext(AuthContext);
-    const { state: usuarios, RecuperarUsuarios } = useContext(UsersContext);
-
-    useEffect(() => {
-   console.log('prueba')
-        const listarUsuarios = async () => {
-            if (!state.authorized) {
-                const tokenResponse = await obtenerToken();
-                console.log("token responsee ", tokenResponse);
-                if (tokenResponse) {
-                    RecuperarUsuarios(
-                        usuarios.CodigoSucursal,
-                        usuarios.IdMensaje
-                    );
-                }
-            }
-        };
-        listarUsuarios();
-    }, []);
-
-    useEffect(() => {
-        if (state.authorized) {
-            RecuperarUsuarios(usuarios.CodigoSucursal, usuarios.IdMensaje);
-        }
-    }, []);
-
-    const usuariosPorProyecto = usuarios.usuarios.reduce((acc, usuario) => {
-        const { idProyecto, proyectoDesc } = usuario;
-        if (!acc[idProyecto]) {
-            acc[idProyecto] = { nombre: proyectoDesc, usuarios: [] };
-        }
-        acc[idProyecto].usuarios.push(usuario);
-        return acc;
-    }, {});
-
-    const proyectos = Object.values(usuariosPorProyecto);
-
-    return (
-        <>
-            <BannerSection />
-            <ServicesSection
-                setMostrarrUrlSection={setMostrarrUrlSection}
-                setMostrarrUserSection={setMostrarrUserSection}
-                setMostrarUrlBMBSection={setMostrarUrlBMBSection}
-                setMostrarUserBMBSection={setMostrarUserBMBSection}
-                setMostrarHelpersSection={setMostrarHelpersSection}
-                setMostrarMobileTabletSection={setMostrarMobileTabletSection}
-            />
-            {mostrarUrlSection && <UrlSection />}
-            {mostrarUserSection && <UserSection proyectos={proyectos} />}
-            {/* {mostrarUrlBMBSection && <UrlBMBSection />} */}
-            {/* {mostrarUserBMBSection && <UserBMBSection />} */}
-            {mostrarHelpersSection && <HelpersSection />}
-            {mostrarMobileTabletSection && <UrlMobileSection />}
-        </>
-    );
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center font-poppins px-4">
+      <div className="text-center max-w-2xl">
+        <h1 className="text-4xl font-bold text-foreground mb-4">
+          {/* TODO: Reemplazar con el título del proyecto */}
+          Bienvenido al Proyecto
+        </h1>
+        <p className="text-lg text-default-500 mb-8">
+          {/* TODO: Reemplazar con la descripción del proyecto */}
+          Esta es la página de inicio. Configurá las rutas y componentes según
+          las necesidades de tu proyecto.
+        </p>
+        {/* TODO: Agregar secciones del proyecto aquí */}
+      </div>
+    </div>
+  );
 };
 
 export default Home;
