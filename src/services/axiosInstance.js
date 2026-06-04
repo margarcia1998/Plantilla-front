@@ -4,14 +4,6 @@ const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
 });
 
-apiClient.interceptors.request.use((request) => {
-  const accessToken = localStorage.getItem('accessToken');
-  if (accessToken) {
-    request.headers.Authorization = `Bearer ${accessToken}`;
-  }
-  return request;
-});
-
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
